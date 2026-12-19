@@ -47,15 +47,20 @@ GDBPORT ?= 1234
 #   -g -O0            full debug info, no optimisation: GDB maps 1:1 to source.
 ARCHFLAGS := -march=rv64imac -mabi=lp64 -mcmodel=medany
 
-CFLAGS  := $(ARCHFLAGS) -ffreestanding -nostdlib -fno-pic -fno-stack-protector \
+CFLAGS  := $(ARCHFLAGS) -Iinclude -ffreestanding -nostdlib -fno-pic -fno-stack-protector \
            -g -O0 -Wall -Wextra -std=c11
-ASFLAGS := $(ARCHFLAGS) -g
+ASFLAGS := $(ARCHFLAGS) -Iinclude -g
 LDFLAGS := -nostdlib -T linker.ld $(LDEXTRA)
 
 # -- Files -------------------------------------------------------------------
+#   Sources are picked up recursively from these dirs. arch/ comes first so
+#   boot.S (_start) is the first object handed to the linker.
+#   Objects mirror the source tree: kernel/main.c -> build/kernel/main.c.o
+ARCH    ?= riscv
+SRCDIRS := arch/$(ARCH) kernel drivers
 BUILD := build
-SRCS  := $(wildcard src/*.c) $(wildcard src/*.S)
-OBJS  := $(patsubst src/%,$(BUILD)/%.o,$(SRCS))
+SRCS  := $(foreach d,$(SRCDIRS),$(sort $(shell find $(d) -name '*.S' -o -name '*.c' 2>/dev/null)))
+OBJS  := $(patsubst %,$(BUILD)/%.o,$(SRCS))
 DEPS  := $(OBJS:.o=.d)
 KERNEL := $(BUILD)/kernel.elf
 
@@ -78,14 +83,13 @@ $(KERNEL): $(OBJS) linker.ld
 	@echo "  built $@"
 
 # -MMD -MP writes .d files so editing a header rebuilds the right objects.
-$(BUILD)/%.c.o: src/%.c | $(BUILD)
+$(BUILD)/%.c.o: %.c
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
-$(BUILD)/%.S.o: src/%.S | $(BUILD)
+$(BUILD)/%.S.o: %.S
+	@mkdir -p $(dir $@)
 	$(CC) $(ASFLAGS) -MMD -MP -c $< -o $@
-
-$(BUILD):
-	mkdir -p $@
 
 run: $(KERNEL)
 	$(QEMU) $(QEMUFLAGS)
