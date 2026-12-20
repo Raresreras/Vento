@@ -7,6 +7,7 @@
  */
 #include <stdint.h>
 #include "qemu/platform.h"
+#include "arch/riscv/trap.h"
 
 #include "drivers/uart.h"
 
@@ -20,6 +21,12 @@ static void __attribute__((noreturn)) poweroff(void)
 /* ---- Entry ------------------------------------------------------------- */
 void kmain(uint64_t hartid, uint64_t dtb)
 {
+	// Kernel inits
+	trap_init();
+
+	// This should trigger a trap (exception)
+	__asm__ volatile ("ecall");
+
     uart_puts("\ncinciOS booting...\n");
     uart_puts("  hart id: ");
     uart_puthex(hartid);

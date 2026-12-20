@@ -1,0 +1,25 @@
+#ifndef ARCH_RISCV_TRAP_H
+#define ARCH_RISCV_TRAP_H
+
+#include <stdint.h>
+
+// registry variable typedef
+// 4 bytes for RV32
+// 8 bytes for RV64
+typedef uintptr_t reg_t;
+
+typedef struct {
+	reg_t ra, sp, gp, tp;
+	reg_t t0, t1, t2;
+	reg_t s0, s1;
+	reg_t a0, a1, a2, a3, a4, a5, a6, a7;
+	reg_t s2, s3, s4, s5, s6, s7, s8, s9, s10, s11;
+	reg_t t3, t4, t5, t6;
+	reg_t mepc, mstatus, mcause, mtval;
+} trapframe_t;
+
+void trap_init(void);
+
+void trap_handler(trapframe_t *tf);
+
+#endif

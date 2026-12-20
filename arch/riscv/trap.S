@@ -1,0 +1,57 @@
+# trap.S - entry/exit for every M-mode trap
+# Saves the interrupted context as trapframe_t struct on the stack
+# Calls trap_handler(tf) in C, restores, and mret's back
+
+	# TODO: Check if this works on RV32
+	.equ FRAME, 288		# 35 * 8, rounded up to 16
+
+	# Save macro
+	.macro SAVE r, i
+		sd \r, (\i*8)(sp)
+	.endm
+
+	# Load macro
+	.macro LOAD r, i
+		ld \r, (\i*8)(sp)
+	.endm
+
+	.section .text
+	# mtvec needs a 4 byte aligned address
+	.balign 4
+	.globl trap_vector
+
+trap_vector:
+	addi sp, sp, -FRAME
+	SAVE ra,0;  SAVE gp,2;  SAVE tp,3
+	SAVE t0,4;  SAVE t1,5;  SAVE t2,6
+	SAVE s0,7;  SAVE s1,8
+	SAVE a0,9;  SAVE a1,10; SAVE a2,11; SAVE a3,12
+	SAVE a4,13; SAVE a5,14; SAVE a6,15; SAVE a7,16
+	SAVE s2,17; SAVE s3,18; SAVE s4,19; SAVE s5,20; SAVE s6,21
+	SAVE s7,22; SAVE s8,23; SAVE s9,24; SAVE s10,25; SAVE s11,26
+	SAVE t3,27; SAVE t4,28; SAVE t5,29; SAVE t6,30
+
+	addi t0, sp, FRAME
+	SAVE t0, 1 # original sp
+
+	# Copy the CSR
+	csrr t0, mepc; SAVE t0,31
+	csrr t0, mstatus; SAVE t0,32
+	csrr t0, mcause; SAVE t0,33
+	csrr t0, mtval; SAVE t0,34
+
+	mv a0, sp
+	call trap_handler
+
+	LOAD t0,31; csrw mepc, t0
+	LOAD t0,32; csrw mstatus, t0
+	LOAD ra,0;  LOAD gp,2;  LOAD tp,3
+	LOAD t0,4;  LOAD t1,5;  LOAD t2,6
+	LOAD s0,7;  LOAD s1,8
+	LOAD a0,9;  LOAD a1,10; LOAD a2,11; LOAD a3,12
+	LOAD a4,13; LOAD a5,14; LOAD a6,15; LOAD a7,16
+	LOAD s2,17; LOAD s3,18; LOAD s4,19; LOAD s5,20; LOAD s6,21
+	LOAD s7,22; LOAD s8,23; LOAD s9,24; LOAD s10,25; LOAD s11,26
+	LOAD t3,27; LOAD t4,28; LOAD t5,29; LOAD t6,30
+	addi sp, sp, FRAME
+	mret
