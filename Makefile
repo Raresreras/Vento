@@ -47,9 +47,9 @@ GDBPORT ?= 1234
 #   -g -O0            full debug info, no optimisation: GDB maps 1:1 to source.
 ARCHFLAGS := -march=rv64imac -mabi=lp64 -mcmodel=medany
 
-CFLAGS  := $(ARCHFLAGS) -Iinclude -ffreestanding -nostdlib -fno-pic -fno-stack-protector \
+CFLAGS  := $(ARCHFLAGS) -Iinclude -Iplatform -ffreestanding -nostdlib -fno-pic -fno-stack-protector \
            -g -O0 -Wall -Wextra -std=c11
-ASFLAGS := $(ARCHFLAGS) -Iinclude -g
+ASFLAGS := $(ARCHFLAGS) -Iinclude -Iplatform -g
 LDFLAGS := -nostdlib -T linker.ld $(LDEXTRA)
 
 # -- Files -------------------------------------------------------------------
