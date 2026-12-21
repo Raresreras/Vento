@@ -1,15 +1,12 @@
 # debug.gdb - loaded by `make gdb` (gdb -x debug.gdb).
-# Assumes QEMU is already waiting via `make debug`.
+# The Makefile has already set the architecture, loaded the ELF and
+# connected to QEMU (or OpenOCD) before this file runs.
 
-set architecture riscv:rv64
 set confirm off
 set pagination off
 set disassemble-next-line auto
 
-file build/kernel.elf
-target remote localhost:1234
-
-# Useful stops. CPU is frozen at the reset vector (0x1000) right now.
+# Useful stops. On QEMU the CPU is frozen at the reset vector (0x1000) right now.
 break _start
 break kmain
 break trap_hang

@@ -6,17 +6,10 @@
  * wired to devices instead of RAM.
  */
 #include <stdint.h>
-#include "qemu/platform.h"
 #include "arch/riscv/trap.h"
+#include "board.h"
 
 #include "drivers/uart.h"
-
-static void __attribute__((noreturn)) poweroff(void)
-{
-    *(volatile uint32_t *)SYSCTL_BASE = SYSCTL_POWEROFF;
-    for (;;)
-        ;
-}
 
 /* ---- Entry ------------------------------------------------------------- */
 void kmain(uint64_t hartid, uint64_t dtb)
@@ -53,5 +46,5 @@ void kmain(uint64_t hartid, uint64_t dtb)
     }
 
     uart_puts("\nPowering off.\n");
-    poweroff();
+    board_poweroff();
 }

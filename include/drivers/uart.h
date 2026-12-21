@@ -2,7 +2,7 @@
 #define UART_H
 
 #include <stdint.h>
-#include "qemu/platform.h"
+#include "platform.h"   // this board's one: platform/<platform>/platform.h
 
 //
 // OS Specific functions

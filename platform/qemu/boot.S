@@ -6,8 +6,6 @@
 #   - a0 = this hart's ID, a1 = address of the device tree blob (DTB).
 #   - No stack, .bss is not guaranteed to be zero, interrupts are off.
 #
-# Our job: give C a sane environment (one hart, a stack, zeroed .bss),
-# then call kmain().
 
     .section .text.boot, "ax"
     .globl _start
