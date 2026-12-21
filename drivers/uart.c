@@ -5,6 +5,31 @@
 // without it, the compiler could merge or delete these "useless" writes. */
 static volatile uint8_t *const uart = (volatile uint8_t *)UART_BASE;
 
+//
+// Turn on the "received data available" interrupt
+//
+void uart_init_irq(void)
+{
+	uart[UART_IER] = IER_RDI;
+}
+
+//
+// Called from the trap handler when the PLIC reports UART_IRQ
+//
+void uart_handle_irq(void)
+{
+	while(uart[UART_LSR] & LSR_DR) {
+		uint8_t c = uart[UART_RBR];
+
+		if (c == '\r')
+            c = '\n';
+        if (c == '\n')
+            uart_puts("\n");
+        else
+            uart_putc((char)c);
+	}
+}
+
 void uart_putc(char c)
 {
 	while ((uart[UART_LSR] & LSR_THRE) == 0)

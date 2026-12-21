@@ -67,4 +67,12 @@
 // the lower bits give specific code
 #define MCAUSE_INTERRUPT (1UL << (sizeof(uintptr_t) * 8 - 1))
 
+//
+// Cause codes
+// Put by the CPU in the mcause
+//
+#define IRQ_M_SOFT   3
+#define IRQ_M_TIMER  7
+#define IRQ_M_EXT    11
+
 #endif

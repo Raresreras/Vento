@@ -4,6 +4,16 @@
 #include <stdint.h>
 #include "qemu/platform.h"
 
+//
+// OS Specific functions
+//
+void uart_init_irq(void);
+void uart_handle_irq(void);
+
+//
+// General functions
+//
+
 void uart_init();
 
 void uart_putc(char c);

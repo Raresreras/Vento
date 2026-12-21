@@ -2,6 +2,14 @@
 
 A small bare-metal RISC-V 64 kernel, run on QEMU's `virt` machine.
 
+# Future features
+
+[x] Complete trap handler
+[] RV32 compatible
+[] Load from flash
+[] ESP32-C3 test
+[] Scheduler
+
 # How to run
 
 ```sh

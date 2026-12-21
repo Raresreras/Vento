@@ -3,10 +3,17 @@
 
 #include <stdint.h>
 
-// registry variable typedef
+// Registry variable typedef
 // 4 bytes for RV32
 // 8 bytes for RV64
 typedef uintptr_t reg_t;
+
+#define TIMER_INTERVAL (TIMEBASE_FREQ / 100) // 10 ms tick
+
+// Shortcuts for reading and writing a hardware register at a given address
+// a in this case is just the value of an address
+#define MMIO32(a) (*(volatile uint32_t *)(a))
+#define MMIO64(a) (*(volatile uint64_t *)(a))
 
 typedef struct {
 	reg_t ra, sp, gp, tp;
