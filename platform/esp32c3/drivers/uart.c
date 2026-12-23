@@ -1,4 +1,4 @@
-// console.c - ESP32-C3 implementation of drivers/uart.h.
+// drivers/uart.c - ESP32-C3 implementation of include/drivers/uart.h.
 //
 // Output goes to BOTH UART0 and the built-in USB-Serial-JTAG, and input is
 // taken from whichever has a byte. So it works on boards with a USB-to-serial

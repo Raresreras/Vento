@@ -71,6 +71,6 @@ Each board has its own boot, trap and console code; only `kernel/` and the heade
 | `platform/esp32c3/` | esp32c3 | boot, RV32 vectored traps, UART0 + USB console, watchdogs, memory layout (see its [README](platform/esp32c3/README.md)) |
 | `debug.gdb` | all | breakpoints used by `make gdb` (the Makefile passes the architecture, ELF and port) |
 
-To add a board: create `platform/<board>/` with `boot.S`, `trap.S`, `trap.c`, `board.c`, `platform.h`, `linker.ld` and a console (or reuse a driver from `drivers/`), then add a block for it at the top of the Makefile.
+To add a board: create `platform/<board>/` with `boot.S`, `trap.S`, `trap.c`, `board.c`, `platform.h`, `linker.ld` and a UART driver: its own in `platform/<board>/drivers/`, or a shared one from `drivers/`. Then add a block for it at the top of the Makefile.
 
 On QEMU the kernel runs in M-mode with no firmware (`-bios none`). Debugging: see [DEBUGGING.md](DEBUGGING.md).
