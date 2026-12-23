@@ -42,6 +42,7 @@ trap_vector:
 
 	mv a0, sp
 	call trap_handler
+	mv sp, a0		# resume the trapframe it returned (maybe another task's)
 
 	LOAD t0,31; csrw mepc, t0
 	LOAD t0,32; csrw mstatus, t0

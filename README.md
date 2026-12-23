@@ -4,10 +4,11 @@ A small bare-metal RISC-V kernel. It runs on QEMU's `virt` machine (RV64 or RV32
 
 # Future features
 
-- [x] Complete trap handler
-- [ ] RV32 compatible
+- [ ] Qemu complete trap handler
+- [ ] ESP32C3 complete trap handler
+- [x] RV32 compatible
 - [ ] Load from flash
-- [ ] ESP32-C3 test
+- [x] ESP32-C3 test
 - [ ] Scheduler
 
 # How to run
@@ -63,7 +64,8 @@ Each board has its own boot, trap and console code; only `kernel/` and the heade
 | Path | Used by | Purpose |
 |---|---|---|
 | `kernel/main.c` | all | `kmain`: sets up traps, prints, echoes input until `q`, then calls `board_poweroff()` |
-| `include/board.h` | all | what the kernel needs from a board (`board_poweroff`) |
+| `kernel/trap.c` | all | `trap_handler`: handles exceptions, passes interrupts to the board |
+| `include/board.h` | all | what the kernel needs from a board (`board_poweroff`, `board_irq_dispatch`) |
 | `include/drivers/uart.h` | all | console interface (`uart_putc`, `uart_puts`, `uart_getc`...) each board implements |
 | `include/arch/riscv/` | all | `csr.h` (CSR access macros and bits), `trap.h` (`trapframe_t`, `reg_t`, MMIO helpers) |
 | `drivers/uart.c` | qemu | NS16550 UART driver (a common chip, not tied to QEMU) |

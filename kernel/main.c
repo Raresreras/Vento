@@ -18,7 +18,7 @@ void kmain(uint64_t hartid, uint64_t dtb)
 	trap_init();
 
 	// This should trigger a trap (exception)
-	__asm__ volatile ("ecall");
+	// __asm__ volatile ("ecall");
 
     uart_puts("\ncinciOS booting...\n");
     uart_puts("  hart id: ");

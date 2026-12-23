@@ -1,4 +1,5 @@
-// trap.c - ESP32-C3 trap setup and handler.
+// trap.c - ESP32-C3 trap setup and interrupts.
+// Exceptions and trap_handler are shared: see kernel/trap.c.
 //
 // Milestone 1: exceptions only. Interrupts stay off: the timer (SYSTIMER)
 // and device interrupts (interrupt matrix) come later and will replace
@@ -6,6 +7,7 @@
 
 #include "arch/riscv/trap.h"
 #include "arch/riscv/csr.h"
+#include "board.h"
 #include "drivers/uart.h"
 
 // trap.S: table of 32 jumps, 256-byte aligned
@@ -19,34 +21,13 @@ void trap_init(void)
 	// TODO: SYSTIMER tick + interrupt matrix, then enable mie/mstatus.MIE
 }
 
-static void handle_exception(trapframe_t *tf)
+//
+// Interrupts: called by trap_handler (kernel/trap.c)
+//
+void board_irq_dispatch(reg_t cause)
 {
-	if (tf->mcause == 11) {     // ecall from M-mode
-		tf->mepc += 4;          // skip the ecall, or mret lands back on it
-		return;
-	}
-
-	uart_puts("\n[trap] exception mcause=");
-	uart_puthex(tf->mcause);
-	uart_puts(" mepc=");
-	uart_puthex(tf->mepc);
-	uart_puts(" mtval=");
-	uart_puthex(tf->mtval);
+	// None are enabled yet; on the C3 the cause is the CPU line (1-31)
+	uart_puts("\n[trap] unexpected interrupt, line ");
+	uart_puthex(cause);
 	uart_puts("\n");
-
-	for (;;)
-		__asm__ volatile ("wfi");
-}
-
-void trap_handler(trapframe_t *tf)
-{
-	if (tf->mcause & MCAUSE_INTERRUPT) {
-		// None are enabled yet; on the C3 the code is the CPU line (1-31)
-		uart_puts("\n[trap] unexpected interrupt, line ");
-		uart_puthex(tf->mcause & ~MCAUSE_INTERRUPT);
-		uart_puts("\n");
-		return;
-	}
-
-	handle_exception(tf);
 }

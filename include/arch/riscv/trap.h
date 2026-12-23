@@ -25,8 +25,10 @@ typedef struct {
 	reg_t mepc, mstatus, mcause, mtval;
 } trapframe_t;
 
+// Per board (platform/<platform>/trap.c): set mtvec, enable interrupts
 void trap_init(void);
 
-void trap_handler(trapframe_t *tf);
+// Shared (kernel/trap.c): called from trap.S, returns the trapframe to resume
+trapframe_t *trap_handler(trapframe_t *tf);
 
 #endif

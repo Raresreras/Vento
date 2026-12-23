@@ -75,4 +75,7 @@
 #define IRQ_M_TIMER  7
 #define IRQ_M_EXT    11
 
+// Exceptions (interrupt flag = 0)
+#define EXC_M_ECALL  11     // ecall from M-mode
+
 #endif

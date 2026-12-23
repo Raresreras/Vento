@@ -1,8 +1,10 @@
-// TODO COMMENT HERE
+// trap.c - QEMU virt trap setup and interrupts (CLINT timer, PLIC devices).
+// Exceptions and trap_handler are shared: see kernel/trap.c.
 
 #include "arch/riscv/trap.h"
 #include "arch/riscv/csr.h"
 #include "qemu/platform.h"
+#include "board.h"
 #include "drivers/uart.h"
 
 volatile uint64_t ticks;
@@ -40,20 +42,18 @@ static void timer_set_next()
 //
 // Timer
 //
-static void handle_timer(trapframe_t *tf)
+static void handle_timer(void)
 {
-	(void)tf;
 	ticks++;
 	timer_set_next();
-	// TODO later: if (ticks % SLICE == 0) schedule(tf);
+	// TODO later: if (ticks % SLICE == 0) request a reschedule
 }
 
 //
 // Software
 //
-static void handle_software(trapframe_t *tf)
+static void handle_software(void)
 {
-	(void)tf;
 	MMIO32(CLINT_MSIP(hartid())) = 0;   // acknowledge, or it fires forever
 	// TODO later: handle inter-hart messages here
 }
@@ -61,9 +61,8 @@ static void handle_software(trapframe_t *tf)
 //
 // External
 //
-static void handle_external(trapframe_t *tf)
+static void handle_external(void)
 {
-	(void)tf;
 	reg_t h = hartid();
 	// claim the device which interrupted
 	uint32_t irq = MMIO32(PLIC_MCLAIM(h));
@@ -105,59 +104,25 @@ void trap_init(void)
 }
 
 //
-// Exceptions (placeholder)
-// TODO: name each cause, dump registers, handle ebreak
+// Interrupts: called by trap_handler (kernel/trap.c)
 //
-static void handle_exception(trapframe_t *tf)
+void board_irq_dispatch(reg_t cause)
 {
-    if (tf->mcause == 11) {         // ecall from M-mode
-        tf->mepc += 4;          // skip the ecall, or mret lands back on it
-        return;
-    }
-
-    uart_puts("\n[trap] exception mcause=");
-    uart_puthex(tf->mcause);
-    uart_puts(" mepc=");
-    uart_puthex(tf->mepc);
-    uart_puts(" mtval=");
-    uart_puthex(tf->mtval);
-    uart_puts("\n");
-
-    for (;;)
-        __asm__ volatile ("wfi");
-}
-
-//
-// Principal trap handler function
-//
-void trap_handler(trapframe_t *tf)
-{
-	// interrupt
-	if (tf->mcause & MCAUSE_INTERRUPT)
-	{
-		switch (tf->mcause & ~MCAUSE_INTERRUPT) {
-		case IRQ_M_TIMER:
-			handle_timer(tf);
-			return;
-		case IRQ_M_SOFT:
-			handle_software(tf);
-			return;
-		case IRQ_M_EXT:
-			handle_external(tf);
-			return;
-		default:
-			// Unknown interrupt
-			uart_puts("\n[trap] unknown interrupt, mcause=");
-			uart_puthex(tf->mcause);
-			uart_puts("\n");
-			return;
-		}
+	switch (cause) {
+	case IRQ_M_TIMER:
+		handle_timer();
+		return;
+	case IRQ_M_SOFT:
+		handle_software();
+		return;
+	case IRQ_M_EXT:
+		handle_external();
+		return;
+	default:
+		// Unknown interrupt
+		uart_puts("\n[trap] unknown interrupt, cause=");
+		uart_puthex(cause);
+		uart_puts("\n");
+		return;
 	}
-
-	// exception
-	handle_exception(tf);
-
-	// system hang in case we reach this point of code somehow
-	for (;;)
-		__asm__ volatile ("wfi");
 }
